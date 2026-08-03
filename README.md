@@ -19,4 +19,9 @@
 
 ¿Por qué filtraste los registros "PRUEBA" después de estandarizar la categoría y no antes?
 -Filtrar los registros de "PRUEBA" después de estandarizar con Text.Proper y no antes es una decisión estratégica que responde a una regla de oro de Power Query: garantizar la captura del 100% de la basura, sin importar cómo se haya escrito.
-¿Cuál es la diferencia entre usar Text.Trim y Text.Clean en M?
+
+-Como el lenguaje M es estrictamente sensible a mayúsculas y minúsculas, la condición categoria <> "Prueba" busca el texto exacto.En tu dataset original, la categoría de prueba estaba escrita como "PRUEBA" (todo en mayúsculas).Si filtrabas antes, hubieras tenido que adivinar y escribir todas las variantes posibles en tu fórmula: each [categoria] <> "PRUEBA" and [categoria] <> "prueba" and [categoria] <> "Prueba".Si el día de mañana un usuario ingresaba "PrUeBa", tu filtro anterior no lo iba a detectar y ese registro basura se hubiera colado en tu reporte de Power BI.
+
+-Al aplicar primero Text.Proper, obligaste a que cualquier combinación extraña (PRUEBA, prueba, Prueba) se convirtiera en una sola palabra estándar: "Prueba".Una vez que homogeneizaste el enemigo, pudiste destruirlo por completo con una única y simple condición lógica: each ([categoria] <> "Prueba")
+
+-Hacerlo en este orden hace que tu código sea mantenible en el tiempo. No dependés de la prolijidad de la persona que carga los datos en el Excel original. Al estandarizar primero, blindás tu proceso de ETL contra futuras cargas asimétricas de texto.
